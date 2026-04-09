@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营销部加盟任务管理 - 贝尔安亲</title>
+    <link rel="stylesheet" href="../asset/css/global.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div>
+            <h1>贝尔安亲管理系统</h1>
+        </div>
+        <div class="nav-links">
+            <a href="franchise-task.html">加盟任务管理</a>
+            <a href="franchise-visit.html">加盟商跟踪回访</a>
+            <a href="parent-visit.html">家长跟踪回访</a>
+        </div>
+        <div class="user-info">
+            <span id="userName">营销部</span>
+            <button onclick="logout()">退出登录</button>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <h2>营销部加盟任务管理</h2>
+        
+        <!-- 操作按钮 -->
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="openAddTaskModal()">新增任务</button>
+            <button class="export-btn" onclick="exportData()">导出任务清单</button>
+            <button class="export-btn" onclick="exportPerformanceReport()">导出绩效报表</button>
+        </div>
+
+        <!-- 筛选和搜索区域 -->
+        <div class="filter-section">
+            <input type="text" id="searchInput" placeholder="搜索任务名称或负责人">
+            <select id="taskTypeFilter">
+                <option value="all">全部类型</option>
+                <option value="lead">潜在客户开发</option>
+                <option value="visit">考察接待</option>
+                <option value="sign">签约跟进</option>
+                <option value="maintain">售后维护</option>
+                <option value="renew">续费提醒</option>
+            </select>
+            <select id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="pending">待开始</option>
+                <option value="progress">进行中</option>
+                <option value="completed">已完成</option>
+                <option value="overdue">逾期未完成</option>
+            </select>
+            <select id="priorityFilter">
+                <option value="all">全部优先级</option>
+                <option value="high">高</option>
+                <option value="medium">中</option>
+                <option value="low">低</option>
+            </select>
+            <button class="btn btn-secondary" onclick="filterData()">筛选</button>
+        </div>
+
+        <!-- 任务列表 -->
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>任务名称</th>
+                    <th>任务类型</th>
+                    <th>负责人</th>
+                    <th>优先级</th>
+                    <th>截止时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="taskList">
+                <!-- 动态生成任务列表 -->
+            </tbody>
+        </table>
+
+        <!-- 分页 -->
+        <div class="pagination" id="pagination">
+            <!-- 动态生成分页按钮 -->
+        </div>
+    </div>
+
+    <!-- 新增任务模态框 -->
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增任务</h3>
+                <button class="modal-close" onclick="closeAddTaskModal()">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskName">任务名称</label>
+                    <input type="text" id="taskName" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskType">任务类型</label>
+                    <select id="taskType" required>
+                        <option value="lead">潜在客户开发</option>
+                        <option value="visit">考察接待</option>
+                        <option value="sign">签约跟进</option>
+                        <option value="maintain">售后维护</option>
+                        <option value="renew">续费提醒</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">优先级</label>
+                    <select id="taskPriority" required>
+                        <option value="high">高</option>
+                        <option value="medium">中</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskOwner">负责人</label>
+                    <input type="text" id="taskOwner" required>
+                </div>
+                <div class="form-group">
+                    <label for="collaborators">协作人员</label>
+                    <input type="text" id="collaborators" placeholder="多个人员用逗号分隔">
+                </div>
+                <div class="form-group">
+                    <label for="startDate">开始时间</label>
+                    <input type="datetime-local" id="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">截止时间</label>
+                    <input type="datetime-local" id="endDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="completionStandard">完成标准</label>
+                    <textarea id="completionStandard" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">任务描述</label>
+                    <textarea id="taskDescription"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddTaskModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 任务详情模态框 -->
+    <div class="modal" id="taskDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>任务详情</h3>
+                <button class="modal-close" onclick="closeTaskDetailModal()">&times;</button>
+            </div>
+            <div id="taskDetail">
+                <!-- 动态生成任务详情 -->
+            </div>
+            <div id="taskActions" style="margin-top: 20px; text-align: right;">
+                <!-- 动态生成任务操作按钮 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务验收模态框 -->
+    <div class="modal" id="taskApprovalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>任务验收</h3>
+                <button class="modal-close" onclick="closeTaskApprovalModal()">&times;</button>
+            </div>
+            <form id="approvalForm">
+                <input type="hidden" id="approvingTaskId">
+                <div class="form-group">
+                    <label for="completionStatus">完成情况</label>
+                    <textarea id="completionStatus" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="approvalResult">审核结果</label>
+                    <select id="approvalResult" required>
+                        <option value="approved">通过</option>
+                        <option value="rejected">驳回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="approvalComments">审核意见</label>
+                    <textarea id="approvalComments"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskApprovalModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">提交审核</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 模拟任务数据
+        const tasks = [
+            { id: 1, name: "北京区域潜在客户开发", type: "lead", priority: "high", owner: "张三", collaborators: "李四,王五", startDate: "2026-04-01 09:00", endDate: "2026-04-15 18:00", status: "progress", completionStandard: "完成10个潜在客户的初步沟通", description: "负责北京区域的潜在客户开发工作", completionStatus: "已完成5个客户的初步沟通", approvalStatus: null, approvalComments: null },
+            { id: 2, name: "上海客户考察接待", type: "visit", priority: "medium", owner: "李四", collaborators: "张三", startDate: "2026-04-05 10:00", endDate: "2026-04-06 18:00", status: "completed", completionStandard: "完成客户的总部考察接待", description: "接待上海客户来总部考察", completionStatus: "客户考察顺利完成，对项目表示兴趣", approvalStatus: "approved", approvalComments: "完成情况良好" },
+            { id: 3, name: "广州客户签约跟进", type: "sign", priority: "high", owner: "王五", collaborators: "", startDate: "2026-04-03 14:00", endDate: "2026-04-10 18:00", status: "pending", completionStandard: "完成客户签约", description: "跟进广州客户的签约事宜", completionStatus: null, approvalStatus: null, approvalComments: null },
+            { id: 4, name: "深圳客户售后维护", type: "maintain", priority: "medium", owner: "张三", collaborators: "李四", startDate: "2026-04-02 09:00", endDate: "2026-04-08 18:00", status: "progress", completionStandard: "解决客户运营中的问题", description: "为深圳客户提供售后技术支持", completionStatus: "已解决客户提出的3个问题", approvalStatus: null, approvalComments: null },
+            { id: 5, name: "杭州客户续费提醒", type: "renew", priority: "low", owner: "李四", collaborators: "", startDate: "2026-04-04 11:00", endDate: "2026-04-12 18:00", status: "overdue", completionStandard: "完成客户续费提醒", description: "提醒杭州客户进行续费", completionStatus: null, approvalStatus: null, approvalComments: null }
+        ];
+
+        // 当前用户信息
+        let currentUser = null;
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取用户信息
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                document.getElementById('userName').textContent = currentUser.username === 'market' ? '营销部' : currentUser.username;
+            } else {
+                // 未登录，跳转到登录页
+                window.location.href = '../index.html';
+            }
+
+            // 渲染任务列表
+            renderTaskList(tasks);
+            // 检查逾期任务
+            checkOverdueTasks();
+        });
+
+        // 渲染任务列表
+        function renderTaskList(data) {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+
+            data.forEach(task => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${task.name}</td>
+                    <td>${getTaskTypeText(task.type)}</td>
+                    <td>${task.owner}</td>
+                    <td><span class="status-badge status-${task.priority}">${getPriorityText(task.priority)}</span></td>
+                    <td>${task.endDate}</td>
+                    <td><span class="status-badge status-${task.status}">${getStatusText(task.status)}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewTaskDetail(${task.id})">查看详情</button>
+                        ${task.status === 'completed' && !task.approvalStatus ? `<button class="btn btn-secondary" onclick="openTaskApprovalModal(${task.id})">审核</button>` : ''}
+                    </td>
+                `;
+                taskList.appendChild(row);
+            });
+        }
+
+        // 获取任务类型文本
+        function getTaskTypeText(type) {
+            const typeMap = {
+                'lead': '潜在客户开发',
+                'visit': '考察接待',
+                'sign': '签约跟进',
+                'maintain': '售后维护',
+                'renew': '续费提醒'
+            };
+            return typeMap[type] || type;
+        }
+
+        // 获取优先级文本
+        function getPriorityText(priority) {
+            const priorityMap = {
+                'high': '高',
+                'medium': '中',
+                'low': '低'
+            };
+            return priorityMap[priority] || priority;
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待开始',
+                'progress': '进行中',
+                'completed': '已完成',
+                'overdue': '逾期未完成'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 检查逾期任务
+        function checkOverdueTasks() {
+            const now = new Date();
+            tasks.forEach(task => {
+                const endDate = new Date(task.endDate.replace(' ', 'T'));
+                if (task.status === 'pending' || task.status === 'progress') {
+                    if (endDate < now) {
+                        task.status = 'overdue';
+                    }
+                }
+            });
+            // 重新渲染任务列表
+            renderTaskList(tasks);
+        }
+
+        // 打开新增任务模态框
+        function openAddTaskModal() {
+            const modal = document.getElementById('addTaskModal');
+            // 设置默认时间为当前时间
+            const now = new Date();
+            const formattedDate = now.toISOString().slice(0, 16);
+            document.getElementById('startDate').value = formattedDate;
+            // 设置默认截止时间为3天后
+            const endDate = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+            const formattedEndDate = endDate.toISOString().slice(0, 16);
+            document.getElementById('endDate').value = formattedEndDate;
+            modal.style.display = 'block';
+        }
+
+        // 关闭新增任务模态框
+        function closeAddTaskModal() {
+            document.getElementById('addTaskModal').style.display = 'none';
+            document.getElementById('taskForm').reset();
+        }
+
+        // 打开任务详情模态框
+        function viewTaskDetail(taskId) {
+            const modal = document.getElementById('taskDetailModal');
+            const taskDetail = document.getElementById('taskDetail');
+            const taskActions = document.getElementById('taskActions');
+            
+            // 找到任务
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (task) {
+                taskDetail.innerHTML = `
+                    <div class="card">
+                        <h4>${task.name}</h4>
+                        <p><strong>任务类型：</strong>${getTaskTypeText(task.type)}</p>
+                        <p><strong>优先级：</strong><span class="status-badge status-${task.priority}">${getPriorityText(task.priority)}</span></p>
+                        <p><strong>负责人：</strong>${task.owner}</p>
+                        <p><strong>协作人员：</strong>${task.collaborators || '无'}</p>
+                        <p><strong>开始时间：</strong>${task.startDate}</p>
+                        <p><strong>截止时间：</strong>${task.endDate}</p>
+                        <p><strong>状态：</strong><span class="status-badge status-${task.status}">${getStatusText(task.status)}</span></p>
+                        <p><strong>完成标准：</strong>${task.completionStandard}</p>
+                        <p><strong>任务描述：</strong>${task.description || '无'}</p>
+                        ${task.completionStatus ? `<p><strong>完成情况：</strong>${task.completionStatus}</p>` : ''}
+                        ${task.approvalStatus ? `<p><strong>审核结果：</strong><span class="status-badge status-${task.approvalStatus}">${task.approvalStatus === 'approved' ? '通过' : '驳回'}</span></p>` : ''}
+                        ${task.approvalComments ? `<p><strong>审核意见：</strong>${task.approvalComments}</p>` : ''}
+                    </div>
+                `;
+                
+                // 生成任务操作按钮
+                taskActions.innerHTML = '';
+                if (task.status === 'pending') {
+                    taskActions.innerHTML = `<button class="btn btn-primary" onclick="startTask(${task.id})">开始任务</button>`;
+                } else if (task.status === 'progress') {
+                    taskActions.innerHTML = `<button class="btn btn-primary" onclick="completeTask(${task.id})">完成任务</button>`;
+                } else if (task.status === 'completed' && !task.approvalStatus) {
+                    taskActions.innerHTML = `<button class="btn btn-secondary" onclick="openTaskApprovalModal(${task.id})">审核任务</button>`;
+                }
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // 关闭任务详情模态框
+        function closeTaskDetailModal() {
+            document.getElementById('taskDetailModal').style.display = 'none';
+        }
+
+        // 打开任务验收模态框
+        function openTaskApprovalModal(taskId) {
+            const modal = document.getElementById('taskApprovalModal');
+            document.getElementById('approvingTaskId').value = taskId;
+            modal.style.display = 'block';
+        }
+
+        // 关闭任务验收模态框
+        function closeTaskApprovalModal() {
+            document.getElementById('taskApprovalModal').style.display = 'none';
+            document.getElementById('approvalForm').reset();
+        }
+
+        // 开始任务
+        function startTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.status = 'progress';
+                renderTaskList(tasks);
+                closeTaskDetailModal();
+                alert('任务已开始！');
+            }
+        }
+
+        // 完成任务
+        function completeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                const completionStatus = prompt('请输入任务完成情况：');
+                if (completionStatus) {
+                    task.status = 'completed';
+                    task.completionStatus = completionStatus;
+                    renderTaskList(tasks);
+                    closeTaskDetailModal();
+                    alert('任务已完成，等待审核！');
+                }
+            }
+        }
+
+        // 提交任务表单
+        document.getElementById('taskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const taskName = document.getElementById('taskName').value;
+            const taskType = document.getElementById('taskType').value;
+            const taskPriority = document.getElementById('taskPriority').value;
+            const taskOwner = document.getElementById('taskOwner').value;
+            const collaborators = document.getElementById('collaborators').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const completionStandard = document.getElementById('completionStandard').value;
+            const taskDescription = document.getElementById('taskDescription').value;
+            
+            // 创建新任务
+            const newTask = {
+                id: tasks.length + 1,
+                name: taskName,
+                type: taskType,
+                priority: taskPriority,
+                owner: taskOwner,
+                collaborators: collaborators,
+                startDate: startDate.replace('T', ' '),
+                endDate: endDate.replace('T', ' '),
+                status: 'pending',
+                completionStandard: completionStandard,
+                description: taskDescription,
+                completionStatus: null,
+                approvalStatus: null,
+                approvalComments: null
+            };
+            
+            // 添加到任务数组
+            tasks.push(newTask);
+            
+            // 重新渲染任务列表
+            renderTaskList(tasks);
+            
+            // 关闭模态框并重置表单
+            closeAddTaskModal();
+            
+            // 显示成功提示
+            alert('任务添加成功！');
+        });
+
+        // 提交审核表单
+        document.getElementById('approvalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const taskId = parseInt(document.getElementById('approvingTaskId').value);
+            const completionStatus = document.getElementById('completionStatus').value;
+            const approvalResult = document.getElementById('approvalResult').value;
+            const approvalComments = document.getElementById('approvalComments').value;
+            
+            // 找到任务
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completionStatus = completionStatus;
+                task.approvalStatus = approvalResult;
+                task.approvalComments = approvalComments;
+                
+                // 重新渲染任务列表
+                renderTaskList(tasks);
+                
+                // 关闭模态框并重置表单
+                closeTaskApprovalModal();
+                
+                // 显示成功提示
+                alert('审核完成！');
+            }
+        });
+
+        // 筛选数据
+        function filterData() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const taskTypeFilter = document.getElementById('taskTypeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            
+            let filteredTasks = tasks;
+            
+            // 按搜索文本筛选
+            if (searchText) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.name.toLowerCase().includes(searchText) || 
+                    task.owner.toLowerCase().includes(searchText)
+                );
+            }
+            
+            // 按任务类型筛选
+            if (taskTypeFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.type === taskTypeFilter);
+            }
+            
+            // 按状态筛选
+            if (statusFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.status === statusFilter);
+            }
+            
+            // 按优先级筛选
+            if (priorityFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.priority === priorityFilter);
+            }
+            
+            // 重新渲染任务列表
+            renderTaskList(filteredTasks);
+        }
+
+        // 导出任务清单
+        function exportData() {
+            // 这里简化处理，实际项目中可以使用Excel导出库
+            let csvContent = "任务名称,任务类型,负责人,优先级,开始时间,截止时间,状态,完成情况\n";
+            
+            tasks.forEach(task => {
+                csvContent += `${task.name},${getTaskTypeText(task.type)},${task.owner},${getPriorityText(task.priority)},${task.startDate},${task.endDate},${getStatusText(task.status)},${task.completionStatus || '无'}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', '加盟任务清单.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 导出绩效报表
+        function exportPerformanceReport() {
+            // 这里简化处理，实际项目中可以使用Excel导出库
+            let csvContent = "负责人,任务总数,已完成任务数,完成率,审核通过数,审核通过率\n";
+            
+            // 按负责人统计
+            const performanceData = {};
+            tasks.forEach(task => {
+                if (!performanceData[task.owner]) {
+                    performanceData[task.owner] = {
+                        total: 0,
+                        completed: 0,
+                        approved: 0
+                    };
+                }
+                performanceData[task.owner].total++;
+                if (task.status === 'completed') {
+                    performanceData[task.owner].completed++;
+                }
+                if (task.approvalStatus === 'approved') {
+                    performanceData[task.owner].approved++;
+                }
+            });
+            
+            // 生成报表
+            for (const [owner, data] of Object.entries(performanceData)) {
+                const completionRate = ((data.completed / data.total) * 100).toFixed(2) + '%';
+                const approvalRate = data.completed > 0 ? ((data.approved / data.completed) * 100).toFixed(2) + '%' : '0%';
+                csvContent += `${owner},${data.total},${data.completed},${completionRate},${data.approved},${approvalRate}\n`;
+            }
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', '绩效报表.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../index.html';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

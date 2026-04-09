@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加盟商全流程跟踪回访 - 贝尔安亲</title>
+    <link rel="stylesheet" href="../asset/css/global.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div>
+            <h1>贝尔安亲管理系统</h1>
+        </div>
+        <div class="nav-links">
+            <a href="franchise-task.html">加盟任务管理</a>
+            <a href="franchise-visit.html">加盟商跟踪回访</a>
+            <a href="parent-visit.html">家长跟踪回访</a>
+        </div>
+        <div class="user-info">
+            <span id="userName">营销部</span>
+            <button onclick="logout()">退出登录</button>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <h2>加盟商全流程跟踪回访</h2>
+        
+        <!-- 客户类型切换 -->
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="switchCustomerType('potential')">潜在加盟客户</button>
+            <button class="btn btn-secondary" onclick="switchCustomerType('existing')">已加盟客户</button>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="openAddCustomerModal()">新增客户</button>
+            <button class="btn btn-primary" onclick="openAddVisitModal()">新增回访记录</button>
+            <button class="export-btn" onclick="exportData()">导出数据</button>
+        </div>
+
+        <!-- 筛选和搜索区域 -->
+        <div class="filter-section">
+            <input type="text" id="searchInput" placeholder="搜索客户名称或对接人">
+            <select id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="pending">待回访</option>
+                <option value="completed">已回访</option>
+                <option value="follow">需跟进</option>
+                <option value="done">已完成</option>
+            </select>
+            <button class="btn btn-secondary" onclick="filterData()">筛选</button>
+        </div>
+
+        <!-- 客户列表 -->
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>客户名称</th>
+                    <th>对接人</th>
+                    <th>联系方式</th>
+                    <th>区域</th>
+                    <th>意向等级</th>
+                    <th>最近回访时间</th>
+                    <th>回访状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="customerList">
+                <!-- 动态生成客户列表 -->
+            </tbody>
+        </table>
+
+        <!-- 分页 -->
+        <div class="pagination" id="pagination">
+            <!-- 动态生成分页按钮 -->
+        </div>
+    </div>
+
+    <!-- 新增客户模态框 -->
+    <div class="modal" id="addCustomerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增客户</h3>
+                <button class="modal-close" onclick="closeAddCustomerModal()">&times;</button>
+            </div>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label for="customerName">客户名称</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactPerson">对接人</label>
+                    <input type="text" id="contactPerson" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactPhone">联系方式</label>
+                    <input type="tel" id="contactPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="region">区域</label>
+                    <input type="text" id="region" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget">预算</label>
+                    <input type="number" id="budget" placeholder="万元">
+                </div>
+                <div class="form-group">
+                    <label for="intentLevel">意向等级</label>
+                    <select id="intentLevel" required>
+                        <option value="A">A级</option>
+                        <option value="B">B级</option>
+                        <option value="C">C级</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="customerType">客户类型</label>
+                    <select id="customerType" required>
+                        <option value="potential">潜在加盟客户</option>
+                        <option value="existing">已加盟客户</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="followProgress">跟进进度</label>
+                    <select id="followProgress" required>
+                        <option value="lead">线索获取</option>
+                        <option value="contact">初步沟通</option>
+                        <option value="intent">意向确认</option>
+                        <option value="visit">考察邀约</option>
+                        <option value="sign">签约合作</option>
+                        <option value="open">开业扶持</option>
+                        <option value="maintain">日常维护</option>
+                        <option value="renew">续费升级</option>
+                    </select>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddCustomerModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增回访记录模态框 -->
+    <div class="modal" id="addVisitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增回访记录</h3>
+                <button class="modal-close" onclick="closeAddVisitModal()">&times;</button>
+            </div>
+            <form id="visitForm">
+                <div class="form-group">
+                    <label for="customerId">选择客户</label>
+                    <select id="customerId" required>
+                        <!-- 动态生成客户选项 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visitTime">回访时间</label>
+                    <input type="datetime-local" id="visitTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="visitMethod">回访方式</label>
+                    <select id="visitMethod" required>
+                        <option value="phone">电话</option>
+                        <option value="wechat">微信</option>
+                        <option value="face">面对面</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visitType">回访类型</label>
+                    <select id="visitType" required>
+                        <option value="intent">意向沟通</option>
+                        <option value="visit">考察邀约</option>
+                        <option value="sign">签约跟进</option>
+                        <option value="maintain">售后维护</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visitContent">回访内容</label>
+                    <textarea id="visitContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="nextVisitTime">下次回访时间</label>
+                    <input type="datetime-local" id="nextVisitTime">
+                </div>
+                <div class="form-group">
+                    <label for="visitFocus">回访重点</label>
+                    <textarea id="visitFocus"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="followGoal">跟进目标</label>
+                    <textarea id="followGoal"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="visitStatus">回访状态</label>
+                    <select id="visitStatus" required>
+                        <option value="pending">待回访</option>
+                        <option value="completed">已回访</option>
+                        <option value="follow">需跟进</option>
+                        <option value="done">已完成</option>
+                    </select>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddVisitModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 查看回访记录模态框 -->
+    <div class="modal" id="viewVisitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>历史回访记录</h3>
+                <button class="modal-close" onclick="closeViewVisitModal()">&times;</button>
+            </div>
+            <div id="visitRecords">
+                <!-- 动态生成回访记录 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟加盟商数据
+        const customers = [
+            { id: 1, name: "北京教育科技有限公司", contactPerson: "张经理", phone: "13800138001", region: "北京", budget: 50, intentLevel: "A", type: "potential", progress: "intent", status: "pending", lastVisit: "2026-04-01" },
+            { id: 2, name: "上海培训中心", contactPerson: "李总", phone: "13900139001", region: "上海", budget: 30, intentLevel: "B", type: "potential", progress: "visit", status: "completed", lastVisit: "2026-04-05" },
+            { id: 3, name: "广州学前教育机构", contactPerson: "王老师", phone: "13700137001", region: "广州", budget: 40, intentLevel: "A", type: "existing", progress: "maintain", status: "follow", lastVisit: "2026-04-03" },
+            { id: 4, name: "深圳儿童教育中心", contactPerson: "赵总", phone: "13600136001", region: "深圳", budget: 60, intentLevel: "A", type: "existing", progress: "renew", status: "done", lastVisit: "2026-04-02" },
+            { id: 5, name: "杭州教育培训公司", contactPerson: "钱经理", phone: "13500135001", region: "杭州", budget: 25, intentLevel: "C", type: "potential", progress: "contact", status: "pending", lastVisit: "2026-04-04" }
+        ];
+
+        // 模拟回访记录数据
+        const visitRecords = [
+            { id: 1, customerId: 1, visitTime: "2026-04-01 10:00", method: "phone", type: "intent", content: "初步沟通加盟意向", nextVisitTime: "2026-04-10 14:00", visitFocus: "详细介绍加盟政策", followGoal: "确认考察时间", status: "pending" },
+            { id: 2, customerId: 2, visitTime: "2026-04-05 14:00", method: "face", type: "visit", content: "陪同考察总部", nextVisitTime: "2026-04-12 10:00", visitFocus: "讨论合作细节", followGoal: "推进签约流程", status: "completed" },
+            { id: 3, customerId: 3, visitTime: "2026-04-03 16:00", method: "wechat", type: "maintain", content: "日常运营指导", nextVisitTime: "2026-04-15 15:00", visitFocus: "解决运营问题", followGoal: "提升服务质量", status: "follow" },
+            { id: 4, customerId: 4, visitTime: "2026-04-02 09:00", method: "phone", type: "renew", content: "续费升级沟通", nextVisitTime: null, visitFocus: "", followGoal: "", status: "done" },
+            { id: 5, customerId: 5, visitTime: "2026-04-04 11:00", method: "phone", type: "contact", content: "初步了解加盟需求", nextVisitTime: "2026-04-08 14:00", visitFocus: "介绍加盟优势", followGoal: "确认意向程度", status: "pending" }
+        ];
+
+        // 当前客户类型
+        let currentCustomerType = 'potential';
+        // 当前用户信息
+        let currentUser = null;
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取用户信息
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                document.getElementById('userName').textContent = currentUser.username === 'market' ? '营销部' : currentUser.username;
+            } else {
+                // 未登录，跳转到登录页
+                window.location.href = '../index.html';
+            }
+
+            // 渲染客户列表
+            renderCustomerList();
+            // 填充客户选择下拉框
+            fillCustomerSelect();
+        });
+
+        // 切换客户类型
+        function switchCustomerType(type) {
+            currentCustomerType = type;
+            // 更新按钮状态
+            document.querySelectorAll('button[onclick^="switchCustomerType"]').forEach(btn => {
+                btn.className = btn.onclick.toString().includes(type) ? 'btn btn-primary' : 'btn btn-secondary';
+            });
+            // 重新渲染客户列表
+            renderCustomerList();
+        }
+
+        // 渲染客户列表
+        function renderCustomerList() {
+            const customerList = document.getElementById('customerList');
+            customerList.innerHTML = '';
+
+            // 筛选当前类型的客户
+            const filteredCustomers = customers.filter(customer => customer.type === currentCustomerType);
+
+            filteredCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${customer.contactPerson}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.region}</td>
+                    <td>${customer.intentLevel}级</td>
+                    <td>${customer.lastVisit}</td>
+                    <td><span class="status-badge status-${customer.status}">${getStatusText(customer.status)}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewVisitRecords(${customer.id})">查看记录</button>
+                        <button class="btn btn-secondary" onclick="openAddVisitModal(${customer.id})">新增回访</button>
+                    </td>
+                `;
+                customerList.appendChild(row);
+            });
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待回访',
+                'completed': '已回访',
+                'follow': '需跟进',
+                'done': '已完成'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 填充客户选择下拉框
+        function fillCustomerSelect() {
+            const customerSelect = document.getElementById('customerId');
+            customerSelect.innerHTML = '';
+
+            customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = `${customer.name} (${customer.contactPerson})`;
+                customerSelect.appendChild(option);
+            });
+        }
+
+        // 打开新增客户模态框
+        function openAddCustomerModal() {
+            document.getElementById('addCustomerModal').style.display = 'block';
+        }
+
+        // 关闭新增客户模态框
+        function closeAddCustomerModal() {
+            document.getElementById('addCustomerModal').style.display = 'none';
+            document.getElementById('customerForm').reset();
+        }
+
+        // 打开新增回访记录模态框
+        function openAddVisitModal(customerId = null) {
+            const modal = document.getElementById('addVisitModal');
+            if (customerId) {
+                document.getElementById('customerId').value = customerId;
+            }
+            // 设置默认时间为当前时间
+            const now = new Date();
+            const formattedDate = now.toISOString().slice(0, 16);
+            document.getElementById('visitTime').value = formattedDate;
+            modal.style.display = 'block';
+        }
+
+        // 关闭新增回访记录模态框
+        function closeAddVisitModal() {
+            document.getElementById('addVisitModal').style.display = 'none';
+            document.getElementById('visitForm').reset();
+        }
+
+        // 打开查看回访记录模态框
+        function viewVisitRecords(customerId) {
+            const modal = document.getElementById('viewVisitModal');
+            const visitRecordsDiv = document.getElementById('visitRecords');
+            
+            // 筛选该客户的回访记录
+            const records = visitRecords.filter(record => record.customerId === customerId);
+            
+            visitRecordsDiv.innerHTML = '';
+            if (records.length === 0) {
+                visitRecordsDiv.innerHTML = '<p>暂无回访记录</p>';
+            } else {
+                records.forEach(record => {
+                    const recordDiv = document.createElement('div');
+                    recordDiv.className = 'card';
+                    recordDiv.innerHTML = `
+                        <h4>回访时间：${record.visitTime}</h4>
+                        <p><strong>回访方式：</strong>${getMethodText(record.method)}</p>
+                        <p><strong>回访类型：</strong>${getVisitTypeText(record.type)}</p>
+                        <p><strong>回访内容：</strong>${record.content}</p>
+                        <p><strong>下次回访时间：</strong>${record.nextVisitTime || '无'}</p>
+                        <p><strong>回访重点：</strong>${record.visitFocus || '无'}</p>
+                        <p><strong>跟进目标：</strong>${record.followGoal || '无'}</p>
+                        <p><strong>状态：</strong><span class="status-badge status-${record.status}">${getStatusText(record.status)}</span></p>
+                    `;
+                    visitRecordsDiv.appendChild(recordDiv);
+                });
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // 关闭查看回访记录模态框
+        function closeViewVisitModal() {
+            document.getElementById('viewVisitModal').style.display = 'none';
+        }
+
+        // 获取回访方式文本
+        function getMethodText(method) {
+            const methodMap = {
+                'phone': '电话',
+                'wechat': '微信',
+                'face': '面对面',
+                'other': '其他'
+            };
+            return methodMap[method] || method;
+        }
+
+        // 获取回访类型文本
+        function getVisitTypeText(type) {
+            const typeMap = {
+                'intent': '意向沟通',
+                'visit': '考察邀约',
+                'sign': '签约跟进',
+                'maintain': '售后维护'
+            };
+            return typeMap[type] || type;
+        }
+
+        // 提交客户表单
+        document.getElementById('customerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const customerName = document.getElementById('customerName').value;
+            const contactPerson = document.getElementById('contactPerson').value;
+            const contactPhone = document.getElementById('contactPhone').value;
+            const region = document.getElementById('region').value;
+            const budget = document.getElementById('budget').value;
+            const intentLevel = document.getElementById('intentLevel').value;
+            const customerType = document.getElementById('customerType').value;
+            const followProgress = document.getElementById('followProgress').value;
+            
+            // 创建新客户
+            const newCustomer = {
+                id: customers.length + 1,
+                name: customerName,
+                contactPerson: contactPerson,
+                phone: contactPhone,
+                region: region,
+                budget: budget ? parseFloat(budget) : 0,
+                intentLevel: intentLevel,
+                type: customerType,
+                progress: followProgress,
+                status: 'pending',
+                lastVisit: new Date().toISOString().split('T')[0]
+            };
+            
+            // 添加到客户数组
+            customers.push(newCustomer);
+            
+            // 重新渲染客户列表
+            renderCustomerList();
+            // 更新客户选择下拉框
+            fillCustomerSelect();
+            
+            // 关闭模态框并重置表单
+            closeAddCustomerModal();
+            
+            // 显示成功提示
+            alert('客户添加成功！');
+        });
+
+        // 提交回访记录表单
+        document.getElementById('visitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const customerId = parseInt(document.getElementById('customerId').value);
+            const visitTime = document.getElementById('visitTime').value;
+            const visitMethod = document.getElementById('visitMethod').value;
+            const visitType = document.getElementById('visitType').value;
+            const visitContent = document.getElementById('visitContent').value;
+            const nextVisitTime = document.getElementById('nextVisitTime').value;
+            const visitFocus = document.getElementById('visitFocus').value;
+            const followGoal = document.getElementById('followGoal').value;
+            const visitStatus = document.getElementById('visitStatus').value;
+            
+            // 创建新的回访记录
+            const newRecord = {
+                id: visitRecords.length + 1,
+                customerId: customerId,
+                visitTime: visitTime.replace('T', ' '),
+                method: visitMethod,
+                type: visitType,
+                content: visitContent,
+                nextVisitTime: nextVisitTime ? nextVisitTime.replace('T', ' ') : null,
+                visitFocus: visitFocus,
+                followGoal: followGoal,
+                status: visitStatus
+            };
+            
+            // 添加到回访记录数组
+            visitRecords.push(newRecord);
+            
+            // 更新客户的最近回访时间和状态
+            const customer = customers.find(c => c.id === customerId);
+            if (customer) {
+                customer.lastVisit = visitTime.split('T')[0];
+                customer.status = visitStatus;
+            }
+            
+            // 重新渲染客户列表
+            renderCustomerList();
+            
+            // 关闭模态框并重置表单
+            closeAddVisitModal();
+            
+            // 显示成功提示
+            alert('回访记录添加成功！');
+        });
+
+        // 筛选数据
+        function filterData() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            let filteredCustomers = customers.filter(customer => customer.type === currentCustomerType);
+            
+            // 按搜索文本筛选
+            if (searchText) {
+                filteredCustomers = filteredCustomers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchText) || 
+                    customer.contactPerson.toLowerCase().includes(searchText)
+                );
+            }
+            
+            // 按状态筛选
+            if (statusFilter !== 'all') {
+                filteredCustomers = filteredCustomers.filter(customer => customer.status === statusFilter);
+            }
+            
+            // 重新渲染客户列表
+            const customerList = document.getElementById('customerList');
+            customerList.innerHTML = '';
+            
+            filteredCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${customer.contactPerson}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.region}</td>
+                    <td>${customer.intentLevel}级</td>
+                    <td>${customer.lastVisit}</td>
+                    <td><span class="status-badge status-${customer.status}">${getStatusText(customer.status)}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewVisitRecords(${customer.id})">查看记录</button>
+                        <button class="btn btn-secondary" onclick="openAddVisitModal(${customer.id})">新增回访</button>
+                    </td>
+                `;
+                customerList.appendChild(row);
+            });
+        }
+
+        // 导出数据
+        function exportData() {
+            // 这里简化处理，实际项目中可以使用Excel导出库
+            let csvContent = "客户名称,对接人,联系方式,区域,预算,意向等级,客户类型,跟进进度,最近回访时间,回访状态\n";
+            
+            customers.forEach(customer => {
+                const customerTypeText = customer.type === 'potential' ? '潜在加盟客户' : '已加盟客户';
+                const progressText = getProgressText(customer.progress);
+                csvContent += `${customer.name},${customer.contactPerson},${customer.phone},${customer.region},${customer.budget},${customer.intentLevel}级,${customerTypeText},${progressText},${customer.lastVisit},${getStatusText(customer.status)}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', '加盟商回访记录.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 获取跟进进度文本
+        function getProgressText(progress) {
+            const progressMap = {
+                'lead': '线索获取',
+                'contact': '初步沟通',
+                'intent': '意向确认',
+                'visit': '考察邀约',
+                'sign': '签约合作',
+                'open': '开业扶持',
+                'maintain': '日常维护',
+                'renew': '续费升级'
+            };
+            return progressMap[progress] || progress;
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../index.html';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贝尔安亲 - 加盟商客户端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        .navbar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar h1 {
+            font-size: 20px;
+            font-weight: bold;
+            animation: slideIn 0.5s ease;
+        }
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.5s ease 0.2s both;
+        }
+        .navbar .user-info button {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .navbar .user-info button:hover {
+            background-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+            transition: all 0.3s ease;
+        }
+        .section:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .section h2 {
+            margin-bottom: 15px;
+            color: #4CAF50;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: #4CAF50;
+            border-radius: 3px;
+        }
+        .policy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .policy-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .policy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #4CAF50;
+        }
+        .policy-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .policy-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .activity-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .activity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .activity-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .activity-card:hover img {
+            transform: scale(1.05);
+        }
+        .activity-card .content {
+            padding: 15px;
+        }
+        .activity-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .activity-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .activity-card .date {
+            font-size: 12px;
+            color: #999;
+        }
+        .chat-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chat-header {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .chat-header::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+        .message.user {
+            text-align: right;
+            margin-left: auto;
+        }
+        .message-content {
+            display: inline-block;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+        .message.ai .message-content {
+            background-color: #f0f0f0;
+            border-bottom-left-radius: 4px;
+        }
+        .message.user .message-content {
+            background-color: #4CAF50;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        .chat-input input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        .chat-input button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .chat-input button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+        .chat-input button:active {
+            transform: translateY(0);
+        }
+        .wechat-login {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+            animation: fadeIn 0.5s ease;
+        }
+        .wechat-login h2 {
+            margin-bottom: 20px;
+            color: #333;
+            animation: slideIn 0.5s ease 0.2s both;
+        }
+        .wechat-login p {
+            margin-bottom: 30px;
+            color: #666;
+            animation: slideIn 0.5s ease 0.4s both;
+        }
+        .wechat-btn {
+            background-color: #07C160;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease 0.6s both;
+        }
+        .wechat-btn:hover {
+            background-color: #05A850;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(7, 193, 96, 0.3);
+        }
+        .contact-form {
+            margin-top: 40px;
+            width: 300px;
+            animation: slideIn 0.5s ease 0.8s both;
+        }
+        .contact-form h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .hidden {
+            display: none;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #4CAF50;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 5px;
+            animation: countUp 2s ease;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(76, 175, 80, 0.3);
+            border-radius: 50%;
+            border-top-color: #4CAF50;
+            animation: spin 1s ease-in-out infinite;
+        }
+        .error {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .success {
+            color: #4CAF50;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar h1 {
+                font-size: 16px;
+            }
+            .container {
+                padding: 0 10px;
+            }
+            .section {
+                padding: 15px;
+            }
+            .policy-grid {
+                grid-template-columns: 1fr;
+            }
+            .activity-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chat-messages {
+                height: 250px;
+            }
+            .wechat-login {
+                padding: 0 20px;
+            }
+            .contact-form {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .chat-input input {
+                padding: 10px;
+            }
+            .chat-input button {
+                padding: 0 15px;
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div>
+            <h1>贝尔安亲 - 加盟商客户端</h1>
+        </div>
+        <div class="user-info" id="userInfo">
+            <span id="userName">未登录</span>
+            <button onclick="logout()" class="hidden" id="logoutBtn">退出登录</button>
+        </div>
+    </nav>
+
+    <!-- 微信登录页面 -->
+    <div id="loginPage" class="wechat-login">
+        <h2>欢迎加入贝尔安亲大家庭</h2>
+        <p>请使用微信扫码登录</p>
+        <button class="wechat-btn" onclick="wechatLogin()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            微信登录
+        </button>
+        
+        <!-- 预留联系方式 -->
+        <div class="contact-form" style="margin-top: 40px; width: 300px;">
+            <h3>或预留联系方式</h3>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="name">姓名</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">手机号码</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="company">公司名称</label>
+                    <input type="text" id="company" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">提交</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主内容页面 -->
+    <div id="mainPage" class="container hidden">
+        <!-- 数据统计 -->
+        <div class="section">
+            <h2>加盟数据</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">200+</div>
+                    <div class="stat-label">全国校区</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">98%</div>
+                    <div class="stat-label">加盟商满意度</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">30+</div>
+                    <div class="stat-label">覆盖城市</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">5年+</div>
+                    <div class="stat-label">品牌历史</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 招商政策 -->
+        <div class="section">
+            <h2>招商政策</h2>
+            <div class="policy-grid">
+                <div class="policy-card">
+                    <h3>品牌支持</h3>
+                    <p>提供完整的品牌VI系统，包括logo、装修设计、宣传物料等，确保品牌形象统一。</p>
+                </div>
+                <div class="policy-card">
+                    <h3>运营支持</h3>
+                    <p>提供全套运营管理体系，包括招生策略、教学管理、师资培训等，确保校区运营顺利。</p>
+                </div>
+                <div class="policy-card">
+                    <h3>培训支持</h3>
+                    <p>为加盟商提供全面的培训，包括管理培训、教学培训、营销培训等，确保专业运营。</p>
+                </div>
+                <div class="policy-card">
+                    <h3>市场支持</h3>
+                    <p>提供全国性的品牌宣传和区域市场推广支持，帮助加盟商快速打开当地市场。</p>
+                </div>
+                <div class="policy-card">
+                    <h3>技术支持</h3>
+                    <p>提供先进的管理系统和教学平台，包括CRM系统、在线教学系统等，提升运营效率。</p>
+                </div>
+                <div class="policy-card">
+                    <h3>售后支持</h3>
+                    <p>提供7*24小时的售后服务，及时解决加盟商在运营过程中遇到的问题。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 宣传活动 -->
+        <div class="section">
+            <h2>宣传活动</h2>
+            <div class="activity-grid">
+                <div class="activity-card">
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=franchise%20exhibition%20event%20with%20banner%20and%20people&image_size=square" alt="加盟展会">
+                    <div class="content">
+                        <h3>2026全国加盟展会</h3>
+                        <p>参加全国性教育加盟展会，展示品牌优势和加盟政策，现场签约可享受额外优惠。</p>
+                        <div class="date">2026年5月1日-3日</div>
+                    </div>
+                </div>
+                <div class="activity-card">
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=business%20seminar%20with%20speakers%20and%20audience&image_size=square" alt="加盟说明会">
+                    <div class="content">
+                        <h3>加盟说明会</h3>
+                        <p>定期举办线上线下加盟说明会，详细介绍品牌优势、加盟政策和运营支持。</p>
+                        <div class="date">每月15日</div>
+                    </div>
+                </div>
+                <div class="activity-card">
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=training%20workshop%20for%20franchisees&image_size=square" alt="加盟商培训">
+                    <div class="content">
+                        <h3>加盟商培训计划</h3>
+                        <p>为新加盟商提供免费的培训课程，包括管理、营销、教学等各个方面。</p>
+                        <div class="date">每月1-5日</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 咨询功能 -->
+        <div class="section">
+            <h2>在线咨询</h2>
+            <div class="chat-container">
+                <div class="chat-header">
+                    智能招商顾问
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <div class="message-content">
+                            您好！我是贝尔安亲的智能招商顾问，有什么可以帮助您的吗？
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="请输入您的问题...">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+            <p style="margin-top: 10px; font-size: 14px; color: #666;">如果需要人工顾问，请回复"人工"</p>
+        </div>
+    </div>
+
+    <script>
+        // 检查用户登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            handleWechatCallback();
+            checkLoginStatus();
+        });
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const user = localStorage.getItem('franchiseUser');
+            if (user) {
+                showMainPage();
+            } else {
+                showLoginPage();
+            }
+        }
+
+        // 显示登录页面
+        function showLoginPage() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('mainPage').classList.add('hidden');
+        }
+
+        // 显示主页面
+        function showMainPage() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+            document.getElementById('userName').textContent = JSON.parse(localStorage.getItem('franchiseUser')).name || '加盟商';
+            document.getElementById('logoutBtn').classList.remove('hidden');
+        }
+
+        // 微信登录
+        function wechatLogin() {
+            // 跳转到微信授权登录页面
+            window.location.href = '../api/wechat/login?type=franchise';
+        }
+
+        // 处理微信授权回调
+        function handleWechatCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            const name = urlParams.get('name');
+            
+            if (token && name) {
+                const user = {
+                    name: name,
+                    token: token,
+                    company: '某某教育公司',
+                    openid: 'wx' + Date.now()
+                };
+                localStorage.setItem('franchiseUser', JSON.stringify(user));
+                // 清除URL参数
+                window.history.replaceState({}, document.title, window.location.pathname);
+                showMainPage();
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('franchiseUser');
+            showLoginPage();
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage('user', message);
+            input.value = '';
+
+            // 模拟AI回复
+            setTimeout(() => {
+                let reply = '';
+                if (message.includes('人工')) {
+                    reply = '正在为您转接人工招商顾问，请稍候...';
+                } else if (message.includes('加盟费') || message.includes('费用')) {
+                    reply = '我们的加盟费根据不同城市级别有所不同，具体请咨询招商热线：400-123-4567';
+                } else if (message.includes('加盟条件') || message.includes('要求')) {
+                    reply = '加盟条件包括：有教育行业经验优先，有一定的资金实力，认同品牌理念等。详细条件请咨询招商顾问。';
+                } else if (message.includes('支持') || message.includes('服务')) {
+                    reply = '我们提供品牌支持、运营支持、培训支持、市场支持、技术支持和售后支持等全方位服务。';
+                } else if (message.includes('收益') || message.includes('盈利')) {
+                    reply = '根据不同地区和运营情况，加盟商的投资回报率一般在12-18个月左右，具体请咨询招商顾问。';
+                } else {
+                    reply = '感谢您的咨询，我们会尽快为您解答。如果您有具体问题，请详细描述，我们会为您提供更准确的信息。';
+                }
+                addMessage('ai', reply);
+            }, 1000);
+        }
+
+        // 添加消息
+        function addMessage(type, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${content}
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 联系方式表单提交
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const company = document.getElementById('company').value;
+            
+            // 模拟提交成功
+            alert('联系方式提交成功，我们会尽快与您联系！');
+            this.reset();
+        });
+
+        // 回车键发送消息
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

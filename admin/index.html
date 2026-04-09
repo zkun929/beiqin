@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贝尔安亲 - 后台管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+        .sidebar ul li a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .sidebar ul li a:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+        .sidebar ul li a.active {
+            background-color: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .header h1 {
+            color: #333;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-info button {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .dashboard-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .dashboard-card h3 {
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+        .dashboard-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .dashboard-card .label {
+            font-size: 14px;
+            color: #666;
+        }
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .nav-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-tab.active {
+            border-bottom: 2px solid #4CAF50;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-view {
+            background-color: #ff9800;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <h2>后台管理</h2>
+            <ul>
+                <li><a href="#" class="active" onclick="showTab('dashboard')">仪表盘</a></li>
+                <li><a href="#" onclick="showTab('content')">内容管理</a></li>
+                <li><a href="#" onclick="showTab('users')">用户管理</a></li>
+                <li><a href="#" onclick="showTab('settings')">系统设置</a></li>
+                <li><a href="parent-visit.html">家长回访</a></li>
+                <li><a href="franchise-visit.html">加盟商回访</a></li>
+                <li><a href="franchise-task.html">任务管理</a></li>
+                <li><a href="../index.html" onclick="logout()">退出登录</a></li>
+            </ul>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <div class="header">
+                <h1>贝尔安亲管理系统</h1>
+                <div class="user-info">
+                    <span id="userName">管理员</span>
+                    <button onclick="logout()">退出</button>
+                </div>
+            </div>
+
+            <!-- 仪表盘 -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>家长数量</h3>
+                        <div class="value">128</div>
+                        <div class="label">本月新增 15</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>加盟商数量</h3>
+                        <div class="value">32</div>
+                        <div class="label">本月新增 3</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>回访记录</h3>
+                        <div class="value">256</div>
+                        <div class="label">本月 48</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>任务完成率</h3>
+                        <div class="value">92%</div>
+                        <div class="label">本月 95%</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>最近活动</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>类型</th>
+                                    <th>描述</th>
+                                    <th>操作人</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2026-04-08 10:30</td>
+                                    <td>回访</td>
+                                    <td>家长回访记录</td>
+                                    <td>张老师</td>
+                                </tr>
+                                <tr>
+                                    <td>2026-04-08 09:15</td>
+                                    <td>任务</td>
+                                    <td>完成招商任务</td>
+                                    <td>李经理</td>
+                                </tr>
+                                <tr>
+                                    <td>2026-04-07 16:45</td>
+                                    <td>注册</td>
+                                    <td>新加盟商注册</td>
+                                    <td>系统</td>
+                                </tr>
+                                <tr>
+                                    <td>2026-04-07 14:20</td>
+                                    <td>回访</td>
+                                    <td>加盟商回访记录</td>
+                                    <td>王经理</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容管理 -->
+            <div id="content" class="tab-content">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showContentTab('policies')">招生政策</div>
+                    <div class="nav-tab" onclick="showContentTab('activities')">宣传活动</div>
+                    <div class="nav-tab" onclick="showContentTab('menu')">每日菜单</div>
+                    <div class="nav-tab" onclick="showContentTab('environment')">校区环境</div>
+                </div>
+
+                <!-- 招生政策 -->
+                <div id="policies" class="content-tab active">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>招生优惠政策管理</h3>
+                        <button class="btn-primary" onclick="addPolicy()">添加政策</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>新生报名优惠</td>
+                                    <td>新生报名即可享受首月学费8折优惠，同时赠送价值200元的学习大礼包。</td>
+                                    <td>2026-04-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>老生推荐奖励</td>
+                                    <td>老生推荐新生报名，双方均可获得500元学费减免，多推荐多奖励。</td>
+                                    <td>2026-04-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>季度缴费优惠</td>
+                                    <td>一次性缴纳季度学费，可享受9.5折优惠，并获得额外的兴趣课程体验课。</td>
+                                    <td>2026-04-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 宣传活动 -->
+                <div id="activities" class="content-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>宣传活动管理</h3>
+                        <button class="btn-primary" onclick="addActivity()">添加活动</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>内容</th>
+                                    <th>日期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>2026全国加盟展会</td>
+                                    <td>参加全国性教育加盟展会，展示品牌优势和加盟政策，现场签约可享受额外优惠。</td>
+                                    <td>2026-05-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>加盟说明会</td>
+                                    <td>定期举办线上线下加盟说明会，详细介绍品牌优势、加盟政策和运营支持。</td>
+                                    <td>每月15日</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 每日菜单 -->
+                <div id="menu" class="content-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>每日菜单管理</h3>
+                        <button class="btn-primary" onclick="addMenu()">添加菜单</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>日期</th>
+                                    <th>早餐</th>
+                                    <th>午餐</th>
+                                    <th>下午茶</th>
+                                    <th>晚餐</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>2026-04-08</td>
+                                    <td>牛奶、鸡蛋、面包</td>
+                                    <td>红烧肉、炒青菜、番茄蛋汤、米饭</td>
+                                    <td>水果、小蛋糕</td>
+                                    <td>清蒸鱼、炒土豆丝、紫菜汤、米饭</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 校区环境 -->
+                <div id="environment" class="content-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>校区环境管理</h3>
+                        <button class="btn-primary" onclick="addEnvironment()">添加环境</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>名称</th>
+                                    <th>图片</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>明亮宽敞的教室</td>
+                                    <td><img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20classroom%20with%20colorful%20furniture%20for%20children&image_size=square" alt="教室环境" style="width: 100px; height: 100px; object-fit: cover;"></td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>安全的户外活动区</td>
+                                    <td><img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=children%20playground%20with%20safe%20equipment&image_size=square" alt="户外活动区" style="width: 100px; height: 100px; object-fit: cover;"></td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div id="users" class="tab-content">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showUserTab('teachers')">老师管理</div>
+                    <div class="nav-tab" onclick="showUserTab('parents')">家长管理</div>
+                    <div class="nav-tab" onclick="showUserTab('franchise')">加盟商管理</div>
+                </div>
+
+                <!-- 老师管理 -->
+                <div id="teachers" class="user-tab active">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>老师管理</h3>
+                        <button class="btn-primary" onclick="addTeacher()">添加老师</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>用户名</th>
+                                    <th>角色</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>teacher</td>
+                                    <td>班级老师</td>
+                                    <td>2026-04-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>market</td>
+                                    <td>营销部</td>
+                                    <td>2026-04-01</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 家长管理 -->
+                <div id="parents" class="user-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>家长管理</h3>
+                        <button class="btn-primary" onclick="addParent()">添加家长</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>姓名</th>
+                                    <th>学员姓名</th>
+                                    <th>电话</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>张家长</td>
+                                    <td>张三</td>
+                                    <td>138****8888</td>
+                                    <td>已回访</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-view">查看</button>
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 加盟商管理 -->
+                <div id="franchise" class="user-tab">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>加盟商管理</h3>
+                        <button class="btn-primary" onclick="addFranchise()">添加加盟商</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>公司名称</th>
+                                    <th>联系人</th>
+                                    <th>电话</th>
+                                    <th>区域</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>某某教育公司</td>
+                                    <td>李总</td>
+                                    <td>139****9999</td>
+                                    <td>北京</td>
+                                    <td>已签约</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-view">查看</button>
+                                        <button class="btn btn-edit">编辑</button>
+                                        <button class="btn btn-delete">删除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统设置 -->
+            <div id="settings" class="tab-content">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showSettingTab('basic')">基本设置</div>
+                    <div class="nav-tab" onclick="showSettingTab('interface')">界面设置</div>
+                    <div class="nav-tab" onclick="showSettingTab('wechat')">微信设置</div>
+                </div>
+
+                <!-- 基本设置 -->
+                <div id="basic" class="setting-tab active">
+                    <h3>基本设置</h3>
+                    <form id="basicSettingsForm">
+                        <div class="form-group">
+                            <label for="companyName">公司名称</label>
+                            <input type="text" id="companyName" value="贝尔安亲">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactPhone">联系电话</label>
+                            <input type="tel" id="contactPhone" value="400-123-4567">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">邮箱</label>
+                            <input type="email" id="email" value="contact@belanqin.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="address">地址</label>
+                            <input type="text" id="address" value="北京市朝阳区某某路123号">
+                        </div>
+                        <button type="submit" class="btn-primary">保存设置</button>
+                    </form>
+                </div>
+
+                <!-- 界面设置 -->
+                <div id="interface" class="setting-tab">
+                    <h3>界面设置</h3>
+                    <form id="interfaceSettingsForm">
+                        <div class="form-group">
+                            <label for="logo">Logo</label>
+                            <input type="file" id="logo">
+                            <p style="margin-top: 10px;">当前Logo: <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=simple%20education%20logo%20for%20children&image_size=square" alt="Logo" style="width: 50px; height: 50px;"></p>
+                        </div>
+                        <div class="form-group">
+                            <label for="primaryColor">主色调</label>
+                            <input type="color" id="primaryColor" value="#4CAF50">
+                        </div>
+                        <div class="form-group">
+                            <label for="secondaryColor">辅助色</label>
+                            <input type="color" id="secondaryColor" value="#2196F3">
+                        </div>
+                        <div class="form-group">
+                            <label for="footerText">底部文字</label>
+                            <textarea id="footerText">© 2026 贝尔安亲 版权所有</textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">保存设置</button>
+                    </form>
+                </div>
+
+                <!-- 微信设置 -->
+                <div id="wechat" class="setting-tab">
+                    <h3>微信设置</h3>
+                    <form id="wechatSettingsForm">
+                        <div class="form-group">
+                            <label for="appId">AppID</label>
+                            <input type="text" id="appId" placeholder="微信公众号AppID">
+                        </div>
+                        <div class="form-group">
+                            <label for="appSecret">AppSecret</label>
+                            <input type="text" id="appSecret" placeholder="微信公众号AppSecret">
+                        </div>
+                        <div class="form-group">
+                            <label for="token">Token</label>
+                            <input type="text" id="token" placeholder="微信公众号Token">
+                        </div>
+                        <div class="form-group">
+                            <label for="encodingAesKey">EncodingAESKey</label>
+                            <input type="text" id="encodingAesKey" placeholder="微信公众号EncodingAESKey">
+                        </div>
+                        <button type="submit" class="btn-primary">保存设置</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 显示标签页
+        function showTab(tabName) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            // 显示选中的标签页
+            document.getElementById(tabName).classList.add('active');
+            
+            // 更新侧边栏选中状态
+            document.querySelectorAll('.sidebar ul li a').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 显示内容管理标签页
+        function showContentTab(tabName) {
+            document.querySelectorAll('.content-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 显示用户管理标签页
+        function showUserTab(tabName) {
+            document.querySelectorAll('.user-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 显示系统设置标签页
+        function showSettingTab(tabName) {
+            document.querySelectorAll('.setting-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../index.html';
+        }
+
+        // 添加政策
+        function addPolicy() {
+            alert('添加招生政策');
+            // 实际项目中应该打开一个模态框
+        }
+
+        // 添加活动
+        function addActivity() {
+            alert('添加宣传活动');
+        }
+
+        // 添加菜单
+        function addMenu() {
+            alert('添加每日菜单');
+        }
+
+        // 添加环境
+        function addEnvironment() {
+            alert('添加校区环境');
+        }
+
+        // 添加老师
+        function addTeacher() {
+            alert('添加老师');
+        }
+
+        // 添加家长
+        function addParent() {
+            alert('添加家长');
+        }
+
+        // 添加加盟商
+        function addFranchise() {
+            alert('添加加盟商');
+        }
+
+        // 表单提交
+        document.getElementById('basicSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('基本设置保存成功');
+        });
+
+        document.getElementById('interfaceSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('界面设置保存成功');
+        });
+
+        document.getElementById('wechatSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('微信设置保存成功');
+        });
+
+        // 检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = '../index.html';
+            } else {
+                document.getElementById('userName').textContent = JSON.parse(user).username;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家长跟踪回访管理 - 贝尔安亲</title>
+    <link rel="stylesheet" href="../asset/css/global.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div>
+            <h1>贝尔安亲管理系统</h1>
+        </div>
+        <div class="nav-links">
+            <a href="parent-visit.html">家长跟踪回访</a>
+            <a href="#">学员管理</a>
+            <a href="#">考勤记录</a>
+        </div>
+        <div class="user-info">
+            <span id="userName">老师</span>
+            <button onclick="logout()">退出登录</button>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <h2>家长跟踪回访管理</h2>
+        
+        <!-- 操作按钮 -->
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="openAddVisitModal()">新增回访记录</button>
+            <button class="export-btn" onclick="exportData()">导出数据</button>
+        </div>
+
+        <!-- 筛选和搜索区域 -->
+        <div class="filter-section">
+            <input type="text" id="searchInput" placeholder="搜索家长姓名或学员姓名">
+            <select id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="pending">待回访</option>
+                <option value="completed">已回访</option>
+                <option value="follow">需跟进</option>
+                <option value="done">已完成</option>
+            </select>
+            <button class="btn btn-secondary" onclick="filterData()">筛选</button>
+        </div>
+
+        <!-- 家长列表 -->
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>家长姓名</th>
+                    <th>学员姓名</th>
+                    <th>联系方式</th>
+                    <th>最近回访时间</th>
+                    <th>回访状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="parentList">
+                <!-- 动态生成家长列表 -->
+            </tbody>
+        </table>
+
+        <!-- 分页 -->
+        <div class="pagination" id="pagination">
+            <!-- 动态生成分页按钮 -->
+        </div>
+    </div>
+
+    <!-- 新增回访记录模态框 -->
+    <div class="modal" id="addVisitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增回访记录</h3>
+                <button class="modal-close" onclick="closeAddVisitModal()">&times;</button>
+            </div>
+            <form id="visitForm">
+                <div class="form-group">
+                    <label for="parentId">选择家长</label>
+                    <select id="parentId" required>
+                        <!-- 动态生成家长选项 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visitTime">回访时间</label>
+                    <input type="datetime-local" id="visitTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="visitMethod">回访方式</label>
+                    <select id="visitMethod" required>
+                        <option value="phone">电话</option>
+                        <option value="wechat">微信</option>
+                        <option value="face">面对面</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visitContent">回访内容</label>
+                    <textarea id="visitContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="parentRequest">家长诉求</label>
+                    <textarea id="parentRequest"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="followPlan">后续跟进计划</label>
+                    <textarea id="followPlan"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="visitStatus">回访状态</label>
+                    <select id="visitStatus" required>
+                        <option value="pending">待回访</option>
+                        <option value="completed">已回访</option>
+                        <option value="follow">需跟进</option>
+                        <option value="done">已完成</option>
+                    </select>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddVisitModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 查看回访记录模态框 -->
+    <div class="modal" id="viewVisitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>历史回访记录</h3>
+                <button class="modal-close" onclick="closeViewVisitModal()">&times;</button>
+            </div>
+            <div id="visitRecords">
+                <!-- 动态生成回访记录 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟家长数据
+        const parents = [
+            { id: 1, name: "张三", studentName: "张小明", phone: "13800138001", status: "pending", lastVisit: "2026-04-01" },
+            { id: 2, name: "李四", studentName: "李小红", phone: "13900139001", status: "completed", lastVisit: "2026-04-05" },
+            { id: 3, name: "王五", studentName: "王小花", phone: "13700137001", status: "follow", lastVisit: "2026-04-03" },
+            { id: 4, name: "赵六", studentName: "赵小明", phone: "13600136001", status: "done", lastVisit: "2026-04-02" },
+            { id: 5, name: "钱七", studentName: "钱小红", phone: "13500135001", status: "pending", lastVisit: "2026-04-04" }
+        ];
+
+        // 模拟回访记录数据
+        const visitRecords = [
+            { id: 1, parentId: 1, visitTime: "2026-04-01 10:00", method: "phone", content: "沟通孩子学习情况", request: "希望老师多关注孩子的数学学习", followPlan: "下周跟进数学学习情况", status: "pending" },
+            { id: 2, parentId: 2, visitTime: "2026-04-05 14:00", method: "wechat", content: "交流孩子在校表现", request: "", followPlan: "", status: "completed" },
+            { id: 3, parentId: 3, visitTime: "2026-04-03 16:00", method: "face", content: "讨论孩子的兴趣培养", request: "希望学校能增加美术课程", followPlan: "向学校反映家长需求", status: "follow" },
+            { id: 4, parentId: 4, visitTime: "2026-04-02 09:00", method: "phone", content: "确认孩子的接送安排", request: "", followPlan: "", status: "done" },
+            { id: 5, parentId: 5, visitTime: "2026-04-04 11:00", method: "wechat", content: "了解孩子的饮食情况", request: "孩子对某些食物过敏", followPlan: "通知食堂注意饮食安排", status: "pending" }
+        ];
+
+        // 当前用户信息
+        let currentUser = null;
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取用户信息
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                document.getElementById('userName').textContent = currentUser.username === 'teacher' ? '老师' : currentUser.username;
+            } else {
+                // 未登录，跳转到登录页
+                window.location.href = '../index.html';
+            }
+
+            // 渲染家长列表
+            renderParentList(parents);
+            // 填充家长选择下拉框
+            fillParentSelect();
+        });
+
+        // 渲染家长列表
+        function renderParentList(data) {
+            const parentList = document.getElementById('parentList');
+            parentList.innerHTML = '';
+
+            data.forEach(parent => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${parent.name}</td>
+                    <td>${parent.studentName}</td>
+                    <td>${parent.phone}</td>
+                    <td>${parent.lastVisit}</td>
+                    <td><span class="status-badge status-${parent.status}">${getStatusText(parent.status)}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewVisitRecords(${parent.id})">查看记录</button>
+                        <button class="btn btn-secondary" onclick="openAddVisitModal(${parent.id})">新增回访</button>
+                    </td>
+                `;
+                parentList.appendChild(row);
+            });
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待回访',
+                'completed': '已回访',
+                'follow': '需跟进',
+                'done': '已完成'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 填充家长选择下拉框
+        function fillParentSelect() {
+            const parentSelect = document.getElementById('parentId');
+            parentSelect.innerHTML = '';
+
+            parents.forEach(parent => {
+                const option = document.createElement('option');
+                option.value = parent.id;
+                option.textContent = `${parent.name} (${parent.studentName})`;
+                parentSelect.appendChild(option);
+            });
+        }
+
+        // 打开新增回访记录模态框
+        function openAddVisitModal(parentId = null) {
+            const modal = document.getElementById('addVisitModal');
+            if (parentId) {
+                document.getElementById('parentId').value = parentId;
+            }
+            // 设置默认时间为当前时间
+            const now = new Date();
+            const formattedDate = now.toISOString().slice(0, 16);
+            document.getElementById('visitTime').value = formattedDate;
+            modal.style.display = 'block';
+        }
+
+        // 关闭新增回访记录模态框
+        function closeAddVisitModal() {
+            document.getElementById('addVisitModal').style.display = 'none';
+            document.getElementById('visitForm').reset();
+        }
+
+        // 打开查看回访记录模态框
+        function viewVisitRecords(parentId) {
+            const modal = document.getElementById('viewVisitModal');
+            const visitRecordsDiv = document.getElementById('visitRecords');
+            
+            // 筛选该家长的回访记录
+            const records = visitRecords.filter(record => record.parentId === parentId);
+            
+            visitRecordsDiv.innerHTML = '';
+            if (records.length === 0) {
+                visitRecordsDiv.innerHTML = '<p>暂无回访记录</p>';
+            } else {
+                records.forEach(record => {
+                    const recordDiv = document.createElement('div');
+                    recordDiv.className = 'card';
+                    recordDiv.innerHTML = `
+                        <h4>回访时间：${record.visitTime}</h4>
+                        <p><strong>回访方式：</strong>${getMethodText(record.method)}</p>
+                        <p><strong>回访内容：</strong>${record.content}</p>
+                        <p><strong>家长诉求：</strong>${record.request || '无'}</p>
+                        <p><strong>后续跟进计划：</strong>${record.followPlan || '无'}</p>
+                        <p><strong>状态：</strong><span class="status-badge status-${record.status}">${getStatusText(record.status)}</span></p>
+                    `;
+                    visitRecordsDiv.appendChild(recordDiv);
+                });
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // 关闭查看回访记录模态框
+        function closeViewVisitModal() {
+            document.getElementById('viewVisitModal').style.display = 'none';
+        }
+
+        // 获取回访方式文本
+        function getMethodText(method) {
+            const methodMap = {
+                'phone': '电话',
+                'wechat': '微信',
+                'face': '面对面',
+                'other': '其他'
+            };
+            return methodMap[method] || method;
+        }
+
+        // 提交回访记录表单
+        document.getElementById('visitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const parentId = parseInt(document.getElementById('parentId').value);
+            const visitTime = document.getElementById('visitTime').value;
+            const visitMethod = document.getElementById('visitMethod').value;
+            const visitContent = document.getElementById('visitContent').value;
+            const parentRequest = document.getElementById('parentRequest').value;
+            const followPlan = document.getElementById('followPlan').value;
+            const visitStatus = document.getElementById('visitStatus').value;
+            
+            // 创建新的回访记录
+            const newRecord = {
+                id: visitRecords.length + 1,
+                parentId: parentId,
+                visitTime: visitTime.replace('T', ' '),
+                method: visitMethod,
+                content: visitContent,
+                request: parentRequest,
+                followPlan: followPlan,
+                status: visitStatus
+            };
+            
+            // 添加到回访记录数组
+            visitRecords.push(newRecord);
+            
+            // 更新家长的最近回访时间和状态
+            const parent = parents.find(p => p.id === parentId);
+            if (parent) {
+                parent.lastVisit = visitTime.split('T')[0];
+                parent.status = visitStatus;
+            }
+            
+            // 重新渲染家长列表
+            renderParentList(parents);
+            
+            // 关闭模态框并重置表单
+            closeAddVisitModal();
+            
+            // 显示成功提示
+            alert('回访记录添加成功！');
+        });
+
+        // 筛选数据
+        function filterData() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            let filteredParents = parents;
+            
+            // 按搜索文本筛选
+            if (searchText) {
+                filteredParents = filteredParents.filter(parent => 
+                    parent.name.toLowerCase().includes(searchText) || 
+                    parent.studentName.toLowerCase().includes(searchText)
+                );
+            }
+            
+            // 按状态筛选
+            if (statusFilter !== 'all') {
+                filteredParents = filteredParents.filter(parent => parent.status === statusFilter);
+            }
+            
+            // 重新渲染家长列表
+            renderParentList(filteredParents);
+        }
+
+        // 导出数据
+        function exportData() {
+            // 这里简化处理，实际项目中可以使用Excel导出库
+            let csvContent = "家长姓名,学员姓名,联系方式,最近回访时间,回访状态\n";
+            
+            parents.forEach(parent => {
+                csvContent += `${parent.name},${parent.studentName},${parent.phone},${parent.lastVisit},${getStatusText(parent.status)}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', '家长回访记录.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '../index.html';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
